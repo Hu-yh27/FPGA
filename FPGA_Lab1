@@ -1,0 +1,87 @@
+module Full_adder(
+    input wire A,        
+    input wire B,        
+    input wire Cin,      
+    output reg S,        
+    output reg Cout      
+);
+always @(*) begin
+    S = A ^ B ^ Cin;                
+    Cout = (A & B) | (A & Cin) | (B & Cin);  
+end
+endmodule
+
+
+module tb_Full_adder;
+reg A, B, Cin;    
+wire S, Cout;     
+Full_adder uut(
+    .A(A),
+    .B(B),
+    .Cin(Cin),
+    .S(S),
+    .Cout(Cout)
+);
+initial begin
+    A=0; B=0; Cin=0; #10;  
+    A=0; B=0; Cin=1; #10;  
+    A=0; B=1; Cin=0; #10;  
+    A=0; B=1; Cin=1; #10;  
+    A=1; B=0; Cin=0; #10;  
+    A=1; B=0; Cin=1; #10;  
+    A=1; B=1; Cin=0; #10;  
+    A=1; B=1; Cin=1; #10;  
+    $stop;  
+end
+endmodule
+
+
+module comparator(
+    input wire A,      
+    input wire B,      
+    output reg AgreaterB,  
+    output reg AequalB,    
+    output reg AlessB      
+);
+always @(*) begin
+    if (A == B) begin
+        AequalB = 1'b1;
+        AgreaterB = 1'b0;
+        AlessB = 1'b0;
+    end
+    else if (A == 1'b1 && B == 1'b0) begin
+        AgreaterB = 1'b1;
+        AequalB = 1'b0;
+        AlessB = 1'b0;
+    end
+    else begin  
+        AlessB = 1'b1;
+        AgreaterB = 1'b0;
+        AequalB = 1'b0;
+    end
+end
+endmodule
+
+
+module tb_comparator();
+    reg A, B;
+    wire AgreaterB, AequalB, AlessB;
+    comparator uut(
+        .A(A),
+        .B(B),
+        .AgreaterB(AgreaterB),
+        .AequalB(AequalB),
+        .AlessB(AlessB)
+    );
+    initial begin
+        A = 0; B = 0;
+        #10;  
+        A = 0; B = 1;
+        #10;
+        A = 1; B = 0;
+        #10;
+        A = 1; B = 1;
+        #10;
+        $finish;  
+    end
+endmodule
