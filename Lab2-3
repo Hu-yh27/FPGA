@@ -1,0 +1,414 @@
+module Latch2_decoder_3to8_case_full(
+    input [2:0] in,
+    output reg [7:0] out
+);
+    always @(*) begin
+        case (in)
+            3'b000: out = 8'b0000_0001;
+            3'b001: out = 8'b0000_0010;
+            3'b010: out = 8'b0000_0100;
+            3'b011: out = 8'b0000_1000;
+            3'b100: out = 8'b0001_0000;
+            3'b101: out = 8'b0010_0000;
+            3'b110: out = 8'b0100_0000;
+            3'b111: out = 8'b1000_0000;
+            default: out = 8'b0000_0000; 
+        endcase
+    end
+endmodule
+
+`timescale 1ns/1ps
+
+module tb_Latch2_decoder_3to8_case_full();
+
+    
+    reg [2:0] in;
+    wire [7:0] out;
+    
+    
+    Latch2_decoder_3to8_case_full uut (
+        .in(in),
+        .out(out)
+    );
+    a
+    
+    initial begin
+        
+        in = 3'b000;
+        
+        
+        $dumpfile("wave_case_full.vcd");
+        $dumpvars(0, tb_Latch2_decoder_3to8_case_full);
+        
+        $display("Starting simulation for decoder with full case statement...");
+        
+        
+        #10 in = 3'b000;  
+        #10 in = 3'b001;  
+        #10 in = 3'b010;  
+        #10 in = 3'b011;  
+        #10 in = 3'b100;  
+        #10 in = 3'b101;  
+        #10 in = 3'b110;  
+        #10 in = 3'b111;  
+        
+        
+        #10 in = 3'bxxx;  
+        #10 in = 3'bzzz;  
+        #10 in = 3'b00z;  
+        #10 in = 3'b1x0;  
+        
+        
+        #10 in = 3'b000;
+        #5  in = 3'b011;
+        #5  in = 3'b110;
+        #5  in = 3'b111;
+        #5  in = 3'b010;
+        
+        $display("Simulation completed!");
+        #10 $finish;
+    end
+    
+    
+    always @(in) begin
+        #1; 
+        
+        $display("Time = %0t, in = %b, out = %b", $time, in, out);
+        
+        
+        case(in)
+            3'b000: verify_output(8'b0000_0001, "000");
+            3'b001: verify_output(8'b0000_0010, "001");
+            3'b010: verify_output(8'b0000_0100, "010");
+            3'b011: verify_output(8'b0000_1000, "011");
+            3'b100: verify_output(8'b0001_0000, "100");
+            3'b101: verify_output(8'b0010_0000, "101");
+            3'b110: verify_output(8'b0100_0000, "110");
+            3'b111: verify_output(8'b1000_0000, "111");
+            default: 
+                if (out === 8'b0000_0000) begin
+                    $display("  ✓ PASS: in=%b -> out=%b (correctly used default)", in, out);
+                end else begin
+                    $display("  ✗ FAIL: in=%b -> out=%b (expected default: 8'b0000_0000)", in, out);
+                end
+        endcase
+    end
+    
+    
+    task verify_output;
+        input [7:0] expected;
+        input [2:0] test_case;
+        begin
+            if (out === expected) begin
+                $display("  ✓ PASS: in=3'b%s -> out=%b", test_case, out);
+            end else begin
+                $display("  ✗ FAIL: in=3'b%s -> out=%b (expected: %b)", test_case, out, expected);
+            end
+        end
+    endtask
+
+endmodule
+
+module Latch2_decoder_3to8_case_incomplete(
+    input [2:0] in,
+    output reg [7:0] out
+);
+    always @(*) begin
+        case (in)
+            3'b000: out = 8'b0000_0001;
+            3'b001: out = 8'b0000_0010;
+            3'b010: out = 8'b0000_0100;
+            3'b011: out = 8'b0000_1000;
+            3'b100: out = 8'b0001_0000;
+            3'b101: out = 8'b0010_0000;
+            3'b110: out = 8'b0100_0000;
+            3'b111: out = 8'b1000_0000;
+            
+        endcase
+    end
+endmodule
+
+`timescale 1ns/1ps
+
+module tb_Latch2_decoder_3to8_case_incomplete_simple();
+
+    reg [2:0] in;
+    wire [7:0] out;
+    
+    Latch2_decoder_3to8_case_incomplete uut (.in(in), .out(out));
+    
+    initial begin
+        $dumpfile("decoder_case_incomplete.vcd");
+        $dumpvars(0, tb_Latch2_decoder_3to8_case_incomplete_simple);
+        
+        $monitor("Time=%0t in=%b out=%b", $time, in, out);
+        
+        $display("Testing incomplete case decoder (may have latch behavior)");
+        
+        
+        in = 3'b000; #10;
+        in = 3'b001; #10;
+        in = 3'b010; #10;
+        in = 3'b011; #10;
+        in = 3'b100; #10;
+        in = 3'b101; #10;
+        in = 3'b110; #10;
+        in = 3'b111; #10;
+        
+        
+        $display("--- Testing latch behavior ---");
+        in = 3'b011; #10;  
+        in = 3'bxxx; #10;  
+        in = 3'b101; #10;  
+        in = 3'bzzz; #10;  
+        
+        $finish;
+    end
+
+endmodule
+
+module Latch3_decoder_3to8_self_assign(
+    input [2:0] in,
+    output reg [7:0] out
+);
+    always @(*) begin
+        case (in)
+            3'b000: out = 8'b0000_0001;
+            3'b001: out = 8'b0000_0010;
+            3'b010: out = 8'b0000_0100;
+            3'b011: out = 8'b0000_1000;
+            3'b100: out = 8'b0001_0000;
+            3'b101: out = 8'b0010_0000;
+            3'b110: out = 8'b0100_0000;
+            3'b111: out = 8'b1000_0000;
+            default: out = out; 
+        endcase
+    end
+endmodule
+
+`timescale 1ns/1ps
+
+module tb_Latch3_decoder_3to8_self_assign();
+
+    
+    reg [2:0] in;
+    wire [7:0] out;
+    
+    
+    Latch3_decoder_3to8_self_assign uut (
+        .in(in),
+        .out(out)
+    );
+    
+    
+    initial begin
+        
+        in = 3'b000;
+        
+        
+        $dumpfile("wave_self_assign.vcd");
+        $dumpvars(0, tb_Latch3_decoder_3to8_self_assign);
+        
+        $display("Starting simulation for decoder with self-assignment in default...");
+        $display("Warning: This design will infer latches due to self-assignment!");
+        
+        
+        #10 in = 3'b000;  
+        #10 in = 3'b001;  
+        #10 in = 3'b010;  
+        #10 in = 3'b011;  
+        #10 in = 3'b100;  
+        #10 in = 3'b101;  
+        #10 in = 3'b110;  
+        #10 in = 3'b111;  00
+        
+        
+        #10 in = 3'b011;  
+        #5  in = 3'bxxx;  
+        #10 in = 3'bzzz;  
+        #10 in = 3'b101;  
+        #5  in = 3'b00x;  
+        #10 in = 3'b110;  
+        
+        #10 in = 3'bxxx;  
+        #20 in = 3'b000;  
+        
+        
+        #10 in = 3'b001;
+        #2  in = 3'bxxz;
+        #2  in = 3'b010;
+        #2  in = 3'bzzz;
+        #2  in = 3'b111;
+        
+        $display("Simulation completed!");
+        #10 $finish;
+    end
+    
+    
+    reg [7:0] last_valid_out;
+    reg [2:0] last_valid_in;
+    reg is_latch_behavior = 0;
+    
+    
+    always @(in) begin
+        #1; 
+        
+        $display("Time = %0t, in = %b, out = %b", $time, in, out);
+        
+        
+        if (in inside {3'b000, 3'b001, 3'b010, 3'b011, 3'b100, 3'b101, 3'b110, 3'b111}) begin
+            last_valid_out = out;
+            last_valid_in = in;
+            is_latch_behavior = 0;
+        end else begin
+            is_latch_behavior = 1;
+        end
+        
+        
+        case(in)
+            3'b000: verify_output(8'b0000_0001, "000");
+            3'b001: verify_output(8'b0000_0010, "001");
+            3'b010: verify_output(8'b0000_0100, "010");
+            3'b011: verify_output(8'b0000_1000, "011");
+            3'b100: verify_output(8'b0001_0000, "100");
+            3'b101: verify_output(8'b0010_0000, "101");
+            3'b110: verify_output(8'b0100_0000, "110");
+            3'b111: verify_output(8'b1000_0000, "111");
+            default: 
+                
+                if (out === last_valid_out) begin
+                    $display(" LATCH: in=%b -> out=%b (maintained from in=3'b%s)", 
+                             in, out, last_valid_in);
+                end else if (out === 8'bxxxx_xxxx) begin
+                    $display(" UNINIT: in=%b -> out=%b (uninitialized latch)", in, out);
+                end else begin
+                    $display(" UNEXPECTED: in=%b -> out=%b", in, out);
+                end
+        endcase
+    end
+    
+    
+    task verify_output;
+        input [7:0] expected;
+        input [2:0] test_case;
+        begin
+            if (out === expected) begin
+                $display("  ✓ PASS: in=3'b%s -> out=%b", test_case, out);
+            end else begin
+                $display("  ✗ FAIL: in=3'b%s -> out=%b (expected: %b)", test_case, out, expected);
+            end
+        end
+    endtask
+
+endmodule
+
+module Latch3_decoder_3to8_normal(
+    input [2:0] in,
+    output reg [7:0] out
+);
+    always @(*) begin
+        case (in)
+            3'b000: out = 8'b0000_0001;
+            3'b001: out = 8'b0000_0010;
+            3'b010: out = 8'b0000_0100;
+            3'b011: out = 8'b0000_1000;
+            3'b100: out = 8'b0001_0000;
+            3'b101: out = 8'b0010_0000;
+            3'b110: out = 8'b0100_0000;
+            3'b111: out = 8'b1000_0000;
+            default: out = 8'b0000_0000;
+        endcase
+    end
+endmodule
+
+`timescale 1ns/1ps
+
+module tb_Latch3_decoder_3to8_normal();
+
+    
+    reg [2:0] in;
+    wire [7:0] out;
+    
+    
+    Latch3_decoder_3to8_normal uut (
+        .in(in),
+        .out(out)
+    );
+    
+    
+    initial begin
+        
+        in = 3'b000;
+        
+        
+        $dumpfile("wave_decoder_normal.vcd");
+        $dumpvars(0, tb_Latch3_decoder_3to8_normal);
+        
+        $display("Starting simulation for normal 3-to-8 decoder with complete case...");
+        
+        
+        #10 in = 3'b000;  
+        #10 in = 3'b001;  
+        #10 in = 3'b010;  
+        #10 in = 3'b011;  
+        #10 in = 3'b100;  
+        #10 in = 3'b101;  
+        #10 in = 3'b110;  
+        #10 in = 3'b111;  
+        
+        
+        #10 in = 3'bxxx;  
+        #10 in = 3'bzzz;  
+        #10 in = 3'b00x;  
+        #10 in = 3'bz01;  
+        
+        
+        #10 in = 3'b000;
+        #2  in = 3'b111;
+        #2  in = 3'b010;
+        #2  in = 3'b101;
+        #2  in = 3'bxxx;  
+        #2  in = 3'b011;
+        
+        
+        #10 in = 3'b000;
+        #10 in = 3'b111;
+        
+        $display("Simulation completed successfully!");
+        #10 $finish;
+    end
+    
+    
+    always @(in) begin
+        #1; 
+        
+        $display("Time = %0t, in = %b, out = %b", $time, in, out);
+        
+        
+        case(in)
+            3'b000: verify_output(8'b0000_0001, "000");
+            3'b001: verify_output(8'b0000_0010, "001");
+            3'b010: verify_output(8'b0000_0100, "010");
+            3'b011: verify_output(8'b0000_1000, "011");
+            3'b100: verify_output(8'b0001_0000, "100");
+            3'b101: verify_output(8'b0010_0000, "101");
+            3'b110: verify_output(8'b0100_0000, "110");
+            3'b111: verify_output(8'b1000_0000, "111");
+            default: verify_output(8'b0000_0000, "default");
+        endcase
+    end
+    
+    
+    task verify_output;
+        input [7:0] expected;
+        input [80:0] test_case;
+        begin
+            if (out === expected) begin
+                $display("  ✓ PASS: in=%s -> out=%b", test_case, out);
+            end else begin
+                $display("  ✗ FAIL: in=%s -> out=%b (expected: %b)", test_case, out, expected);
+            end
+        end
+    endtask
+
+endmodule
